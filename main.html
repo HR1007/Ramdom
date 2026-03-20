@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>受測者任務分配器</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-left">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="title-block">
+      <h2 id="header-title">OSCE 受測者任務分配器</h2>
+      <p id="subtitle">共 31 名受測者</p>
+    </div>
+    </div>
+    <button class="btn-settings" onclick="openSettings()" title="設定">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><p>已分配人數</p><p id="st-total">0</p></div>
+    <div class="stat-card"><p>剩餘名額</p><p id="st-remain">28</p></div>
+    <div class="stat-card"><p>已額滿任務</p><p id="st-full">0 / 4</p></div>
+  </div>
+
+  <div class="task-grid" id="task-grid"></div>
+
+  <div class="action-area">
+    <div class="action-top">
+      <div class="input-wrap">
+        <label>受測者姓名（選填）</label>
+        <input id="name-input" type="text" placeholder="例：受測者 01" maxlength="20" />
+      </div>
+      <button class="btn-assign" id="btn-assign" onclick="assign()">隨機分配</button>
+    </div>
+    <div class="result-box" id="result-box">
+      <div class="result-task" id="result-task-id">—</div>
+      <div class="result-meta">
+        <p id="result-name">—</p>
+        <p id="result-desc">—</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-overlay" onclick="closeSettingsOverlay(event)">
+    <div class="modal-box settings-box">
+      <div class="modal-title">任務設定</div>
+      <div class="settings-title-row">
+        <label class="settings-title-label">頁面標題</label>
+        <input id="settings-title-input" class="st-input" type="text" maxlength="40" placeholder="OSCE 受測者任務分配器"/>
+      </div>
+      <div class="settings-scroll">
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>任務代號</th><th>標籤</th><th>說明</th><th>組別</th><th>人數上限</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="settings-tbody"></tbody>
+        </table>
+      </div>
+      <div class="settings-footer">
+        <button class="btn-add-row" onclick="addSettingRow()">＋ 新增任務</button>
+        <span class="settings-total-label">總人數：<b id="settings-total">0</b> 名</span>
+      </div>
+      <div class="settings-actions">
+        <button class="modal-close" style="margin:0" onclick="closeSettings()">取消</button>
+        <button class="btn-assign" style="margin:0" onclick="applySettings()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Brief Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-title">任務操作說明卡片（受測者用）</div>
+      <div id="modal-content"></div>
+      <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('show')">關閉</button>
+    </div>
+  </div>
+
+  <div class="history-row">
+    <h3>分配紀錄</h3>
+    <div style="display:flex;gap:6px">
+      <button class="btn-export" onclick="exportExcel()">匯出 Excel</button>
+      <button class="btn-reset" onclick="resetAll()">重置全部</button>
+    </div>
+  </div>
+  <div class="history-list" id="history-list">
+    <div class="empty-state">尚未分配任何受測者</div>
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
